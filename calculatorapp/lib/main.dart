@@ -48,8 +48,8 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  late int firstNum;
-  late int secondNum;
+  late double firstNum;
+  late double secondNum;
   late String history = '';
   late String textToDisplay = '';
   late String res;
@@ -72,11 +72,19 @@ class _MyHomePageState extends State<MyHomePage> {
       firstNum = 0;
       secondNum = 0;
       res = '';
+      operation = '';
     } else if (btnVal == '+' || btnVal == '-' || btnVal == '*' || btnVal == '/') {
-      firstNum = int.parse(textToDisplay);
+      final value = double.tryParse(textToDisplay);
+      if (value == null) {
+        return;
+      }
+      firstNum = value;
       res = '';
       operation = btnVal;
     } else if (btnVal == '+-') {
+      if (textToDisplay.isEmpty) {
+        return;
+      }
       if (textToDisplay[0] != '-') {
         res = '-' + textToDisplay;
       } else {
@@ -84,32 +92,51 @@ class _MyHomePageState extends State<MyHomePage> {
       }
       textToDisplay = res;
     } else if (btnVal == '<') {
+      if (textToDisplay.isEmpty) {
+        return;
+      }
       res = textToDisplay.substring(0, textToDisplay.length - 1);
     } else if (btnVal == '=') {
-      secondNum = int.parse(textToDisplay);
+      final value = double.tryParse(textToDisplay);
+      if (operation.isEmpty || value == null) {
+        return;
+      }
+      secondNum = value;
       if (operation == '+') {
-        res = (firstNum + secondNum).toString();
-        history = firstNum.toString() + operation.toString() + secondNum.toString();
+        res = _formatNumber(firstNum + secondNum);
+        history = _formatNumber(firstNum) + operation.toString() + _formatNumber(secondNum);
       }
       if (operation == '-') {
-        res = (firstNum - secondNum).toString();
-        history = firstNum.toString() + operation.toString() + secondNum.toString();
+        res = _formatNumber(firstNum - secondNum);
+        history = _formatNumber(firstNum) + operation.toString() + _formatNumber(secondNum);
       }
       if (operation == '*') {
-        res = (firstNum * secondNum).toString();
-        history = firstNum.toString() + operation.toString() + secondNum.toString();
+        res = _formatNumber(firstNum * secondNum);
+        history = _formatNumber(firstNum) + operation.toString() + _formatNumber(secondNum);
       }
       if (operation == '/') {
-        res = (firstNum / secondNum).toString();
-        history = firstNum.toString() + operation.toString() + secondNum.toString();
+        res = _formatNumber(firstNum / secondNum);
+        history = _formatNumber(firstNum) + operation.toString() + _formatNumber(secondNum);
       }
+    } else if (btnVal == '.') {
+      if (textToDisplay.contains('.')) {
+        return;
+      }
+      res = textToDisplay.isEmpty ? '0.' : textToDisplay + btnVal;
     } else {
-      res = int.parse(textToDisplay + btnVal).toString();
+      res = textToDisplay + btnVal;
     }
 
     setState(() {
       textToDisplay = res;
     });
+  }
+
+  String _formatNumber(double value) {
+    if (value.isFinite && value == value.truncateToDouble()) {
+      return value.toInt().toString();
+    }
+    return value.toString();
   }
 
   @override
