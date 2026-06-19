@@ -139,8 +139,11 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void _delete() async {
-    // Assuming that the number of rows is the id for the last row.
-    final id = await dbHelper.queryRowCount();
+    final id = await dbHelper.queryLastRowId();
+    if (id == null) {
+      debugPrint('no rows to delete');
+      return;
+    }
     final rowsDeleted = await dbHelper.delete(id);
     debugPrint('deleted $rowsDeleted row(s): row $id');
   }

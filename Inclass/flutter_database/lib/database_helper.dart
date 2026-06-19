@@ -52,6 +52,16 @@ class DatabaseHelper {
     return Sqflite.firstIntValue(results) ?? 0;
   }
 
+  Future<int?> queryLastRowId() async {
+    final rows = await _db.query(
+      table,
+      columns: [columnId],
+      orderBy: '$columnId DESC',
+      limit: 1,
+    );
+    return rows.isNotEmpty ? rows.first[columnId] as int : null;
+  }
+
   Future<int> update(Map<String, dynamic> row) async {
     int id = row[columnId];
     return await _db.update(
@@ -70,10 +80,8 @@ class DatabaseHelper {
     );
   }
 
-    Future<int> deleteAll() async {
-    return await _db.delete(
-      table
-    );
+  Future<int> deleteAll() async {
+    return await _db.delete(table);
   }
 
   Future<Map<String, dynamic>?> queryRowById(int id) async {
